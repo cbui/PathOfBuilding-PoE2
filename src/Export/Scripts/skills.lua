@@ -507,6 +507,7 @@ directiveTable.set = function(state, args, out)
 	
 	local statMap = { }
 	local statMapOrder = {}
+	local useStatSetCritChance = state.infoGrantedId == "GalvanicFieldBuffPlayer" and statSetId == "GalvanicFieldOrbPlayer"
 
 	for indx = 1, #statsPerLevel do
 		local statRow = statsPerLevel[indx]
@@ -515,10 +516,18 @@ directiveTable.set = function(state, args, out)
 		level.level = statRow.GemLevel
 		-- stat based level info
 		if state.skill.setIndex ~= 1 and statRow.AttackCritChance ~= 0 then
-			level.extra.critChance = (baseStatRow.AttackCritChance + statRow.AttackCritChance) / 100
+			local critChance = statRow.AttackCritChance
+			if not useStatSetCritChance then
+				critChance = baseStatRow.AttackCritChance + critChance
+			end
+			level.extra.critChance = critChance / 100
 		end
 		if state.skill.setIndex ~= 1 and statRow.OffhandCritChance ~= 0 then
-			level.extra.critChance = (baseStatRow.OffhandCritChance + statRow.OffhandCritChance) / 100
+			local critChance = statRow.OffhandCritChance
+			if not useStatSetCritChance then
+				critChance = baseStatRow.OffhandCritChance + critChance
+			end
+			level.extra.critChance = critChance / 100
 		end
 		-- If UseSetAttackMulti is true, then take the multi from the stat set, otherwise add the value from base set and current set
 		if state.skill.setIndex ~= 1 and grantedEffectStatSet.UseSetAttackMulti and statRow.BaseMultiplier and statRow.BaseMultiplier ~= 0 then
